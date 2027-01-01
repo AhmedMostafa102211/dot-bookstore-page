@@ -2,7 +2,7 @@
 
 # Dot Bookstore: Website Overhaul Proposal
 
-**Author:** Ahmed Mostafa · **Group:** solo · **Date:** 1 January 2027
+**Author:** Ahmed Mostafa · **Group:** individual · **Date:** 1 January 2027
 
 ## 1. Today's site
 
