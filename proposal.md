@@ -1,29 +1,31 @@
+
+
 # Dot Bookstore: Website Overhaul Proposal
 
 **Author:** Ahmed Mostafa · **Group:** solo · **Date:** 1 January 2027
 
 ## 1. Today's site
 
-The current Dot Bookstore site is a set of hand-edited HTML pages that were written for a desktop screen. The book list is maintained by editing the page directly, so it goes out of date, and there is no search, no ordering path and no way for a customer to ask to be notified about a title.
+The live page has a heading, a short intro, a list of three books and a "Notify me" email form. The book list is edited by hand in the HTML, there is no search, and the form does not save requests.
 
-Three problems my audit of the live page shows:
+Three problems from my audit:
 
-- **The catalogue cannot be searched.** Every title lives in the page markup, so finding a book means reading the page, and adding one means editing HTML by hand.
-- **There is no "Notify me" path.** A customer who wants an out-of-stock title has no way to leave a request, so the shop loses the sale and the contact.
-- **The page fails three technical checks.** Accessibility 97 because there is no `<main>` landmark, Best Practices 96 because a missing favicon logs a 404 in the console, and SEO 90 because there is no meta description.
+- **No main landmark**, which makes the page harder to navigate with a screen reader.
+- **A browser error is logged to the console.**
+- **No meta description**, so search engines get no summary of the page.
 
 ## 2. Lighthouse audit
 
 Mobile Lighthouse run on the live page, 1 January 2027:
 
-[Lighthouse scores](images/lighthouse-before.png)
+![Lighthouse scores](images/lighthouse-before.png)
 
 | Category | Score | Top finding | Fix |
 | --- | --- | --- | --- |
-| Performance | 94 | No failing audits in this run | Keep it that way as cover images are added: compress, size correctly, lazy-load |
+| Performance | 91 | Score is good but below 100 | Keep images small and re-test after each change |
 | Accessibility | 97 | Document does not have a main landmark | Wrap the primary content in one `<main>` element |
-| Best Practices | 96 | Browser errors logged to console: `/favicon.ico` 404 | Add a favicon link in `<head>` or a real `favicon.ico` at the site root |
-| SEO | 90 | Document does not have a meta description | Add a page-specific `<meta name="description">` |
+| Best Practices | 96 | Browser errors logged to console: `/favicon.ico` 404 | Add a favicon link in `<head>` or a `favicon.ico` file |
+| SEO | 90 | Document does not have a meta description | Add a `<meta name="description">` |
 
 ## 3. Goals
 
@@ -33,24 +35,37 @@ Mobile Lighthouse run on the live page, 1 January 2027:
 
 ## 4. Proposed pages and features
 
-- **Home**: what the shop is, a few featured titles, one clear way into the catalogue.
+- **Home**: what the shop is and a few featured titles.
 - **Catalogue**: search by title or author, and filter by language and availability.
-- **Book page**: cover, author, price, availability, and a "Notify me" button when it is out of stock.
+- **Book page**: cover, author, price, availability and a "Notify me" button.
 - **About** and **Contact**.
-- **Notify me**: stores an email against a title and confirms to the customer.
+- **Notify me**: saves an email against a title and confirms to the customer.
 
-**Static or full-stack.** The home, About, Contact and catalogue pages should stay static: they are content that rarely changes, they load fast, and GitHub Pages hosts them for free. The catalogue can still be searchable while static by keeping the books in one JSON file and filtering it in the browser with JavaScript. **Notify me is the one part that needs a backend**, because a request has to be stored somewhere and read by the owner; that is a small API and a database, not a rebuild of the whole site.
+**Static or full-stack.** Home, About, Contact and Catalogue stay static because they change rarely, load fast and are free to host on GitHub Pages. The catalogue is searched in the browser using one JSON file. Notify me needs an API and a database, because requests must be stored.
 
 ## 5. Tools
 
-HTML, CSS and JavaScript in VS Code; Git and GitHub for version control and review; GitHub Pages for hosting; one JSON file as the catalogue source; for Notify me a small hosted API and database (for example Supabase) rather than a server we run ourselves; Lighthouse for the audit.
+HTML, CSS and JavaScript in VS Code; Git and GitHub; GitHub Pages; a JSON file for the books; a hosted API and database (for example Supabase); Lighthouse.
 
 ## 6. Plan
 
-- **Phase 1 (week 1)** — fix the three audit findings, clean up the markup, and get Accessibility, Best Practices and SEO to 100. Nothing new ships; the existing page becomes correct.
-- **Phase 2 (week 2)** — move the books into a JSON file and build client-side search and filters on the catalogue page.
-- **Phase 3 (week 3)** — add the Notify me form with its API and database, plus a confirmation message, and re-run the audit to confirm Performance is still 90+.
+- **Phase 1 (week 1):** fix the audit findings and get Accessibility, Best Practices and SEO to 100.
+- **Phase 2 (week 2):** move the books into a JSON file and add search and filters.
+- **Phase 3 (week 3):** add the Notify me API and database, then re-run the audit.
 
 ## 7. How we work
 
-Every change starts on its own branch (`feat/catalogue-search`, `docs/overhaul-proposal`), never on `main`. Work is pushed and opened as a pull request; at least one other developer reviews it and leaves a comment, the author pushes a fix commit to the same branch, and the reviewer merges. `main` stays deployable at all times because GitHub Pages publishe
+Every change starts on its own branch, never on `main`. It is pushed and opened as a pull request. Another developer reviews it and leaves a comment, the author pushes a fix commit, and the reviewer merges it.
+
+## 8. Risks
+
+- **The book list goes out of date.** The owner updates one JSON file, and changes are reviewed in a pull request.
+- **Customer emails could be exposed or spammed.** Store only the email and title, keep secret keys out of the repo, and validate the form.
+
+## Part A answers
+
+**1.** The About page should be static because its content rarely changes. The catalogue can also be static at first, with books in a JSON file and search done in JavaScript. The Notify me form needs a full-stack solution, with an API and a database to save requests. This keeps the site fast and simple, and adds a backend only where data must be stored.
+
+**2.** The 7.8 s load, caused by the 2.4 MB hero photo, hurts phone users, so I would resize and compress it. Light grey text and missing alt text hurt users with weak sight or screen readers, so I would darken the text and describe each cover. Loading over http:// puts visitors' data at risk, so I would serve the site over HTTPS. These come before SEO because they affect speed, access and safety.
+
+**3.** First, the team fixes the current problems, because they affect visitors today. Second, it builds the searchable catalogue, which customers need most. Third, it adds the Notify me form, which depends on the book data. Each developer works on a separate branch and opens a pull request. Another developer reviews it before merging, so nobody's work is overwritten.
